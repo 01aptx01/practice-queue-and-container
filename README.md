@@ -1,6 +1,6 @@
 # Asynchronous Task Queue System (Enterprise-Grade)
 
-A containerized, production-ready application demonstrating distributed background task processing, real-time WebSockets monitoring, and load testing. This project decouples the client-facing API from long-running tasks to maintain high responsiveness under concurrent user loads.
+A containerized application demonstrating distributed background task processing, real-time WebSockets monitoring, and load testing. This project decouples the client-facing API from long-running tasks to maintain high responsiveness under concurrent user loads.
 
 ## Architecture
 
@@ -13,14 +13,14 @@ The system is composed of the following microservices orchestrated via Docker Co
   - `db=1`: Application metadata storage for fast API querying.
 - **Frontend (`next.js`)**: Real-time telemetry dashboard. Built using a Docker **Multi-stage build** with standalone output for minimal container size (~67MB).
 - **Monitoring (`flower`)**: Administrative web interface for monitoring Celery workers and task history.
-- **Load Testing (`locust`)**: Framework to simulate concurrent user traffic and validate system scaling limits.
+- **Load Testing (`locust`)**: Framework to simulate concurrent user traffic and explore system behavior under load.
 
 ## Key Features & Optimizations
 
 - **Single Broadcaster Pattern**: Replaced traditional SSE with WebSockets. A single background thread queries Redis and broadcasts to all connected clients (O(1) database queries regardless of user count).
-- **Bulk Operations**: "Clear Queue" leverages bulk task revocation and pipelined Redis deletions to prevent API freeze when dealing with 10,000+ tasks.
+- **Bulk Operations**: "Clear Queue" leverages bulk task revocation and pipelined Redis deletions to reduce work performed while clearing queued tasks.
 - **Pagination Blindspot Fixed**: Individual task status checks are available via `GET /tasks/<id>` (O(1) lookup), guaranteeing UI accuracy even under heavy queue pressure.
-- **Memory Leak Protection**: Implemented `LTRIM` on Redis lists (max 10,000 tasks) and 24-hour TTL on metadata keys to prevent out-of-memory errors over long uptimes.
+- **Memory Leak Protection**: Implemented `LTRIM` on Redis lists (max 10,000 tasks) and 24-hour TTL on metadata keys to limit retained monitoring data.
 
 ## Prerequisites
 
